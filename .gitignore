@@ -1,0 +1,19 @@
+# IDE
+.idea/
+.vscode/
+
+# Локальные переменные окружения и секреты
+.env
+.env.*
+*.local
+
+# Сборка и тесты
+secha-fond
+*.exe
+*.test
+*.out
+coverage.*
+
+# Локальные данные
+*.csv
+*.log
