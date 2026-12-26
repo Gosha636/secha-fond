@@ -1,0 +1,9 @@
+services:
+  secha-fond:
+    build: .
+    image: secha-fond:latest
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+    restart: unless-stopped

@@ -1,0 +1,52 @@
+Application:
+  Name: "secha-fond"
+  Version: "1.0.0"
+
+Adapters:
+  Primary:
+    HttpAdapter:
+      Server:
+        Addr: ":8080"
+
+  Secondary:
+    Providers:
+      GirboProvider:
+        Host: "https://bo.nalog.gov.ru"
+        Timeout: "30s"
+        Pause: "1s"
+        Endpoints:
+          SearchOrganizations:
+            Method: "GET"
+            Path: "/advanced-search/organizations"
+          Financials:
+            Method: "GET"
+            Path: "/nbo/organizations/{id}/bfo/"
+          CompanyCard:
+            Method: "GET"
+            Path: "/organizations-card/{id}"
+
+      ECGProvider:
+        Host: "https://xn----etbbhpfd3axw8i.xn--p1ai"
+        Timeout: "15s"
+        Endpoints:
+          Rating:
+            Method: "POST"
+            Path: "/graphql/public"
+          CompanyCard:
+            Method: "GET"
+            Path: "/companies/{inn}"
+
+      PublicCapitalProvider:
+        Host: "https://ano-capital.ru"
+        Timeout: "15s"
+        Endpoints:
+          Registry:
+            Method: "GET"
+            Path: "/api/portal/registry"
+          RegistryList:
+            Method: "GET"
+            Path: "/registry"
+          RegistryRecord:
+            Method: "GET"
+            Path: "/registry/{id}"
+
