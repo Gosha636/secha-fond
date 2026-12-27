@@ -7,8 +7,6 @@ import (
 	"secha-fond/internal/app/domain/company"
 )
 
-const sourceID = "public_capital_registry"
-
 func (c *Client) listSource() company.Source {
 	ep := c.config.Endpoints.MustGet("RegistryList")
 
@@ -24,7 +22,8 @@ func (c *Client) recordSource(id int64) company.Source {
 
 func (c *Client) source(address string) company.Source {
 	return company.Source{
-		ID:  sourceID,
-		URL: address,
+		Type: company.SourceTypeExternal,
+		Name: "Реестр публичного капитала",
+		URL:  address,
 	}
 }

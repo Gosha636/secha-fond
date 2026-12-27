@@ -37,8 +37,9 @@ type fakeECG struct {
 
 func (f *fakeECG) Rating(_ context.Context, inn string) (company.ECG, error) {
 	source := company.Source{
-		ID:  "ecg_registry",
-		URL: "https://xn----etbbhpfd3axw8i.xn--p1ai/companies/" + inn,
+		Type: company.SourceTypeExternal,
+		Name: "ЭКГ-рейтинг",
+		URL:  "https://xn----etbbhpfd3axw8i.xn--p1ai/companies/" + inn,
 	}
 	if err := f.errs[inn]; err != nil {
 		return company.ECG{Source: source}, err
@@ -59,8 +60,9 @@ type fakePublicCapital struct {
 
 func (f *fakePublicCapital) Lookup(_ context.Context, inn string) (company.PublicCapital, error) {
 	source := company.Source{
-		ID:  "public_capital_registry",
-		URL: "https://ano-capital.ru/registry",
+		Type: company.SourceTypeExternal,
+		Name: "Реестр публичного капитала",
+		URL:  "https://ano-capital.ru/registry",
 	}
 	if err := f.errs[inn]; err != nil {
 		return company.PublicCapital{Source: source}, err
@@ -84,8 +86,9 @@ func testCompany(id int64, inn string, gainThousands float64) company.Company {
 		Name:  "Компания " + inn,
 		OKVED: "21.20",
 		Source: company.Source{
-			ID:  "girbo",
-			URL: "https://bo.nalog.gov.ru/organizations-card/" + strconv.FormatInt(id, 10),
+			Type: company.SourceTypeExternal,
+			Name: "ГИР БО",
+			URL:  "https://bo.nalog.gov.ru/organizations-card/" + strconv.FormatInt(id, 10),
 		},
 	}
 	c.Report.GainSum = fptr(gainThousands)
@@ -194,57 +197,52 @@ func assertMainSummary(t *testing.T, result search.Result) {
 	}
 }
 
-func findSource(sources []search.Source, id string) (search.Source, bool) {
-	for _, source := range sources {
-		if source.ID == id {
-			return source, true
-		}
-	}
-
-	return search.Source{}, false
-}
-
 func assertNeedsReviewItem(t *testing.T, item search.Item) {
 	t.Helper()
 
 	if item.ECG.Value != nil || item.ECG.Error != search.ErrCodeDataNotFound {
 		t.Fatalf("ожидалась ошибка data_not_found для ЭКГ: %+v", item.ECG)
 	}
-	if len(item.RevenueGrowth.Sources) != 1 {
-		t.Fatalf("sources должен быть массивом из одного источника: %+v", item.RevenueGrowth.Sources)
+	girbo := search.Source{
+		Type: company.SourceTypeExternal,
+		Name: "ГИР БО",
+		URL:  "https://bo.nalog.gov.ru/organizations-card/3",
 	}
-	if got, ok := findSource(item.Sources, "girbo"); !ok || got.URL != "https://bo.nalog.gov.ru/organizations-card/3" {
-		t.Fatalf("в источниках неверный URL ГИР БО: %+v", got)
+	if item.Source != girbo {
+		t.Fatalf("неверный источник компании: %+v", item.Source)
 	}
-	if got, ok := findSource(item.Sources, "ecg_registry"); !ok || got.URL != "https://xn----etbbhpfd3axw8i.xn--p1ai/companies/300" {
-		t.Fatalf("неверный URL карточки ЭКГ: %+v", got)
+	if item.Revenue.Source != girbo ||
+		item.RevenueGrowth.Source != girbo ||
+		item.Profit.Source != girbo ||
+		item.ProfitGrowth.Source != girbo {
+		t.Fatalf("финансовые показатели должны ссылаться на ГИР БО: %+v", item)
 	}
-	if got, ok := findSource(item.Sources, "public_capital_registry"); !ok || got.URL != "https://ano-capital.ru/registry/44" {
-		t.Fatalf("неверный URL записи реестра общественного капитала: %+v", got)
+	ecgSource := search.Source{
+		Type: company.SourceTypeExternal,
+		Name: "ЭКГ-рейтинг",
+		URL:  "https://xn----etbbhpfd3axw8i.xn--p1ai/companies/300",
 	}
-	if len(item.ProfitGrowth.Years) != 2 || item.ProfitGrowth.Years[0] != 2024 || item.ProfitGrowth.Years[1] != 2025 {
-		t.Fatalf("profitGrowth должен содержать два года расчёта [2024, 2025]: %v", item.ProfitGrowth.Years)
+	if item.ECG.Source != ecgSource {
+		t.Fatalf("неверный источник ЭКГ: %+v", item.ECG.Source)
 	}
-	if len(item.RevenueGrowth.Years) != 2 || item.RevenueGrowth.Years[0] != 2024 || item.RevenueGrowth.Years[1] != 2025 {
-		t.Fatalf("revenueGrowth должен содержать два года расчёта [2024, 2025]: %v", item.RevenueGrowth.Years)
+	publicCapitalSource := search.Source{
+		Type: company.SourceTypeExternal,
+		Name: "Реестр публичного капитала",
+		URL:  "https://ano-capital.ru/registry/44",
+	}
+	if item.PublicCapitalParticipant.Source != publicCapitalSource {
+		t.Fatalf("неверный источник реестра публичного капитала: %+v", item.PublicCapitalParticipant.Source)
+	}
+	if item.ProfitGrowth.FromYear == nil || *item.ProfitGrowth.FromYear != 2024 ||
+		item.ProfitGrowth.ToYear == nil || *item.ProfitGrowth.ToYear != 2025 {
+		t.Fatalf("profitGrowth должен содержать годы расчёта 2024 и 2025: %+v", item.ProfitGrowth)
+	}
+	if item.RevenueGrowth.FromYear == nil || *item.RevenueGrowth.FromYear != 2024 ||
+		item.RevenueGrowth.ToYear == nil || *item.RevenueGrowth.ToYear != 2025 {
+		t.Fatalf("revenueGrowth должен содержать годы расчёта 2024 и 2025: %+v", item.RevenueGrowth)
 	}
 	if item.Profit.Year == nil || *item.Profit.Year != 2025 {
 		t.Fatalf("у profit должен остаться один год отчётности: %v", item.Profit.Year)
-	}
-	for _, id := range []string{
-		item.Revenue.Sources[0],
-		item.RevenueGrowth.Sources[0],
-		item.Profit.Sources[0],
-		item.ProfitGrowth.Sources[0],
-		item.ECG.Sources[0],
-		item.PublicCapitalParticipant.Sources[0],
-	} {
-		if _, ok := findSource(item.Sources, id); !ok {
-			t.Fatalf("показатель ссылается на неизвестный источник %q", id)
-		}
-	}
-	if item.ECG.Sources[0] == item.Revenue.Sources[0] {
-		t.Fatal("ЭКГ должен ссылаться на отдельный источник")
 	}
 }
 

@@ -11,13 +11,13 @@
   "okveds": ["21", "62", "63"],
   "filters": {
     "revenue": { "min": 120, "max": 800 },
-    "profitGrowth": { "min": 10 },
-    "revenueGrowth": { "min": 10 },
-    "ecgScore": { "min": 50, "max": 100 },
-    "publicCapitalParticipant": true
+    "profit_growth": { "min": 10 },
+    "revenue_growth": { "min": 10 },
+    "ecg_score": { "min": 50, "max": 100 },
+    "public_capital_participant": true
   },
   "limit": 20,
-  "excludeNeedsReview": false
+  "exclude_needs_review": false
 }
 ```
 
@@ -26,12 +26,12 @@
 | `okveds` | string[] | Обязательные коды ОКВЭД. Результаты объединяются, дубли удаляются по ID |
 | `filters` | object | Условия отбора. Все поля необязательные |
 | `filters.revenue.min/max` | number | Минимальная и максимальная выручка, млн руб. |
-| `filters.profitGrowth.min` | number | Минимальный рост прибыли, % |
-| `filters.revenueGrowth.min` | number | Минимальный рост выручки, % |
-| `filters.ecgScore.min/max` | number | Диапазон баллов ЭКГ |
-| `filters.publicCapitalParticipant` | boolean | `true` — участие в реестре АНО «Общественный капитал» |
+| `filters.profit_growth.min` | number | Минимальный рост прибыли, % |
+| `filters.revenue_growth.min` | number | Минимальный рост выручки, % |
+| `filters.ecg_score.min/max` | number | Диапазон баллов ЭКГ |
+| `filters.public_capital_participant` | boolean | `true` — участие в реестре АНО «Общественный капитал» |
 | `limit` | int | Количество крупнейших компаний для проверки отчётности. `0` — 20 |
-| `excludeNeedsReview` | bool | Исключать компании, по которым не удалось проверить необходимые для фильтрации показатели |
+| `exclude_needs_review` | bool | Исключать компании, по которым не удалось проверить необходимые для фильтрации показатели |
 
 Все фильтры, кроме `okveds`, необязательные. Непереданное поле или `null`
 означает отсутствие соответствующего ограничения.
@@ -45,63 +45,79 @@
 ```json
 {
   "summary": {
-    "foundByOkved": 150,
+    "found_by_okved": 150,
     "checked": 42,
     "matched": 35,
     "excluded": 5,
-    "needsReview": 2
+    "needs_review": 2
   },
   "items": [
     {
-      "companyId": 4583225,
+      "company_id": 4583225,
       "inn": "7700000000",
       "name": "АО \"Р-ФАРМ\"",
       "okved": "21.20.1",
       "region": "МОСКВА",
-      "url": "https://bo.nalog.gov.ru/organizations-card/4583225",
-      "sources": [
-        {
-          "id": "girbo",
-          "url": "https://bo.nalog.gov.ru/organizations-card/4583225"
-        },
-        {
-          "id": "ecg_registry",
-          "url": "https://xn----etbbhpfd3axw8i.xn--p1ai/companies/7700000000"
-        },
-        {
-          "id": "public_capital_registry",
-          "url": "https://ano-capital.ru/registry/205"
-        }
-      ],
+      "source": {
+        "type": "external",
+        "name": "ГИР БО",
+        "url": "https://bo.nalog.gov.ru/organizations-card/4583225"
+      },
       "revenue": {
         "value": 168196.1,
-        "sources": ["girbo"],
-        "year": 2025
+        "year": 2025,
+        "source": {
+          "type": "external",
+          "name": "ГИР БО",
+          "url": "https://bo.nalog.gov.ru/organizations-card/4583225"
+        }
       },
-      "revenueGrowth": {
+      "revenue_growth": {
         "value": 14.1,
-        "sources": ["girbo"],
-        "years": [2024, 2025]
+        "from_year": 2024,
+        "to_year": 2025,
+        "source": {
+          "type": "external",
+          "name": "ГИР БО",
+          "url": "https://bo.nalog.gov.ru/organizations-card/4583225"
+        }
       },
       "profit": {
         "value": 13253.2,
-        "sources": ["girbo"],
-        "year": 2025
+        "year": 2025,
+        "source": {
+          "type": "external",
+          "name": "ГИР БО",
+          "url": "https://bo.nalog.gov.ru/organizations-card/4583225"
+        }
       },
-      "profitGrowth": {
+      "profit_growth": {
         "value": 26.6,
-        "sources": ["girbo"],
-        "years": [2024, 2025]
+        "from_year": 2024,
+        "to_year": 2025,
+        "source": {
+          "type": "external",
+          "name": "ГИР БО",
+          "url": "https://bo.nalog.gov.ru/organizations-card/4583225"
+        }
       },
       "ecg": {
         "value": 67,
-        "sources": ["ecg_registry"]
+        "source": {
+          "type": "external",
+          "name": "ЭКГ-рейтинг",
+          "url": "https://xn----etbbhpfd3axw8i.xn--p1ai/companies/7700000000"
+        }
       },
-      "publicCapitalParticipant": {
+      "public_capital_participant": {
         "value": true,
-        "sources": ["public_capital_registry"]
+        "source": {
+          "type": "external",
+          "name": "Реестр публичного капитала",
+          "url": "https://ano-capital.ru/registry/205"
+        }
       },
-      "needsReview": false
+      "needs_review": false
     }
   ]
 }
@@ -109,48 +125,46 @@
 
 Источники описаны единообразно:
 
-- `sources` на уровне компании — массив объектов `{ id, url }`;
-- у каждого показателя `sources` — всегда массив идентификаторов из этого
-  массива (даже если источник один);
-- URL источника не дублируется в каждом показателе;
-- ссылки ведут на конкретную карточку компании/запись реестра; для
-  неучастника в реестре общественного капитала ссылка ведёт на список реестра
+- `source` компании и каждого показателя — объект `{ type, name, url }`;
+- `type` — тип источника (`external` для внешних источников);
+- `name` — человекочитаемое название источника;
+- `url` — ссылка на конкретную карточку компании/запись реестра; для
+  внутренних источников поле может отсутствовать; для неучастника в реестре
+  общественного капитала ссылка ведёт на список реестра
   `https://ano-capital.ru/registry`.
 
-`summary` всегда отражает проверку до применения `excludeNeedsReview`:
+`summary` всегда отражает проверку до применения `exclude_needs_review`:
 
-- `foundByOkved` — найдено компаний по ОКВЭД;
+- `found_by_okved` — найдено компаний по ОКВЭД;
 - `checked` — компаний, для которых выполнена проверка;
 - `matched` — прошло все фильтры (без неопределённых проверок);
 - `excluded` — не прошло фильтры по найденным значениям;
-- `needsReview` — не удалось проверить хотя бы один необходимый показатель.
+- `needs_review` — не удалось проверить хотя бы один необходимый показатель.
 
-`checked = matched + excluded + needsReview`. Если компания не прошла один
+`checked = matched + excluded + needs_review`. Если компания не прошла один
 фильтр по известному значению и одновременно не смогла проверить другой, она
 считается `excluded`.
 
-`needsReview` у компании выставляется в `true`, только если не удалось получить
+`needs_review` у компании выставляется в `true`, только если не удалось получить
 или рассчитать показатель, необходимый для переданного фильтра. Отсутствие
-необязательного для фильтра показателя не делает компанию `needsReview`.
+необязательного для фильтра показателя не делает компанию `needs_review`.
 
 Структура показателей:
 
 - `value` — значение или `null`;
-- `sources` — всегда массив идентификаторов источников из `sources`
-  на уровне компании;
+- `source` — объект `{ type, name, url }` с источником значения;
 - `year` — год отчётности для прямых показателей;
-- `years` — два года расчёта для `revenueGrowth` и `profitGrowth`:
-  `[предыдущий, текущий]`;
+- `from_year` и `to_year` — годы расчёта для `revenue_growth` и `profit_growth`;
 - `error` — причина отсутствия значения: `data_not_found`,
   `insufficient_historical_data`, `source_unavailable`.
 
-Поведение `excludeNeedsReview`:
+Поведение `exclude_needs_review`:
 
 | Ситуация | `false` | `true` |
 |---|---|---|
 | Прошла все фильтры | Включаем | Включаем |
 | Не прошла фильтр | Исключаем | Исключаем |
-| Не удалось проверить фильтр | Включаем с `needsReview: true` | Исключаем |
+| Не удалось проверить фильтр | Включаем с `needs_review: true` | Исключаем |
 
 ### Ошибка `400 Bad Request`
 

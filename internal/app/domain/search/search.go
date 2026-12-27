@@ -17,17 +17,17 @@ const (
 type Criteria struct {
 	OKVEDs             []string       `json:"okveds"`
 	Filter             FilterCriteria `json:"filters"`
-	Limit              int            `json:"limit"`              // 0 - значение по умолчанию
-	ExcludeNeedsReview bool           `json:"excludeNeedsReview"` // исключать needsReview из items
+	Limit              int            `json:"limit"`                // 0 - значение по умолчанию
+	ExcludeNeedsReview bool           `json:"exclude_needs_review"` // исключать needs_review из items
 }
 
 // FilterCriteria - условия отбора из запроса.
 type FilterCriteria struct {
 	Revenue                  *RangeFilter `json:"revenue,omitempty"`
-	ProfitGrowth             *MinFilter   `json:"profitGrowth,omitempty"`
-	RevenueGrowth            *MinFilter   `json:"revenueGrowth,omitempty"`
-	ECGScore                 *RangeFilter `json:"ecgScore,omitempty"`
-	PublicCapitalParticipant *bool        `json:"publicCapitalParticipant,omitempty"`
+	ProfitGrowth             *MinFilter   `json:"profit_growth,omitempty"`
+	RevenueGrowth            *MinFilter   `json:"revenue_growth,omitempty"`
+	ECGScore                 *RangeFilter `json:"ecg_score,omitempty"`
+	PublicCapitalParticipant *bool        `json:"public_capital_participant,omitempty"`
 }
 
 type RangeFilter struct {
@@ -135,61 +135,60 @@ const (
 	ErrCodeSourceUnavailable          = "source_unavailable"
 )
 
-// Source - источник данных компании.
-// Показатели ссылаются на него по id из Item.Sources.
+// Source - источник данных показателя.
 type Source = company.Source
 
 type RevenueIndicator struct {
-	Value   *float64 `json:"value"`
-	Sources []string `json:"sources"`
-	Year    *int     `json:"year,omitempty"`
-	Error   string   `json:"error,omitempty"`
+	Value  *float64 `json:"value"`
+	Year   *int     `json:"year,omitempty"`
+	Source Source   `json:"source"`
+	Error  string   `json:"error,omitempty"`
 }
 
 type GrowthIndicator struct {
-	Value   *float64 `json:"value"`
-	Sources []string `json:"sources"`
-	Years   []int    `json:"years,omitempty"` // [предыдущий, текущий]
-	Error   string   `json:"error,omitempty"`
+	Value    *float64 `json:"value"`
+	FromYear *int     `json:"from_year,omitempty"`
+	ToYear   *int     `json:"to_year,omitempty"`
+	Source   Source   `json:"source"`
+	Error    string   `json:"error,omitempty"`
 }
 
 type ECGIndicator struct {
-	Value   *float64 `json:"value"`
-	Sources []string `json:"sources"`
-	Error   string   `json:"error,omitempty"`
+	Value  *float64 `json:"value"`
+	Source Source   `json:"source"`
+	Error  string   `json:"error,omitempty"`
 }
 
 type PublicCapitalIndicator struct {
-	Value   *bool    `json:"value"`
-	Sources []string `json:"sources"`
-	Error   string   `json:"error,omitempty"`
+	Value  *bool  `json:"value"`
+	Source Source `json:"source"`
+	Error  string `json:"error,omitempty"`
 }
 
 // Item - одна компания в ответе API.
 type Item struct {
-	CompanyID                int64                  `json:"companyId"`
+	CompanyID                int64                  `json:"company_id"`
 	INN                      string                 `json:"inn"`
 	Name                     string                 `json:"name"`
 	OKVED                    string                 `json:"okved"`
 	Region                   string                 `json:"region"`
-	URL                      string                 `json:"url"`
-	Sources                  []Source               `json:"sources"`
+	Source                   Source                 `json:"source"`
 	Revenue                  RevenueIndicator       `json:"revenue"`
-	RevenueGrowth            GrowthIndicator        `json:"revenueGrowth"`
+	RevenueGrowth            GrowthIndicator        `json:"revenue_growth"`
 	Profit                   RevenueIndicator       `json:"profit"`
-	ProfitGrowth             GrowthIndicator        `json:"profitGrowth"`
+	ProfitGrowth             GrowthIndicator        `json:"profit_growth"`
 	ECG                      ECGIndicator           `json:"ecg"`
-	PublicCapitalParticipant PublicCapitalIndicator `json:"publicCapitalParticipant"`
-	NeedsReview              bool                   `json:"needsReview"`
+	PublicCapitalParticipant PublicCapitalIndicator `json:"public_capital_participant"`
+	NeedsReview              bool                   `json:"needs_review"`
 }
 
 // Summary - итоги проверки до применения excludeNeedsReview.
 type Summary struct {
-	FoundByOkved int `json:"foundByOkved"`
+	FoundByOkved int `json:"found_by_okved"`
 	Checked      int `json:"checked"`
 	Matched      int `json:"matched"`
 	Excluded     int `json:"excluded"`
-	NeedsReview  int `json:"needsReview"`
+	NeedsReview  int `json:"needs_review"`
 }
 
 // Result - результат поиска.

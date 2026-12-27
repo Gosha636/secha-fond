@@ -6,11 +6,11 @@ import (
 	"secha-fond/internal/app/domain/company"
 )
 
-func revenueIndicator(row company.Row, sources []string) RevenueIndicator {
+func revenueIndicator(row company.Row, source Source) RevenueIndicator {
 	ind := RevenueIndicator{
-		Value:   row.RevenueValue(),
-		Sources: sources,
-		Year:    row.Year(),
+		Value:  row.RevenueValue(),
+		Year:   row.Year(),
+		Source: source,
 	}
 
 	if ind.Value != nil {
@@ -25,11 +25,11 @@ func revenueIndicator(row company.Row, sources []string) RevenueIndicator {
 	return ind
 }
 
-func profitIndicator(row company.Row, sources []string) RevenueIndicator {
+func profitIndicator(row company.Row, source Source) RevenueIndicator {
 	ind := RevenueIndicator{
-		Value:   row.ProfitValue(),
-		Sources: sources,
-		Year:    row.Year(),
+		Value:  row.ProfitValue(),
+		Year:   row.Year(),
+		Source: source,
 	}
 
 	if ind.Value != nil {
@@ -44,11 +44,13 @@ func profitIndicator(row company.Row, sources []string) RevenueIndicator {
 	return ind
 }
 
-func revenueGrowthIndicator(row company.Row, sources []string) GrowthIndicator {
+func revenueGrowthIndicator(row company.Row, source Source) GrowthIndicator {
+	fromYear, toYear := row.GrowthYears()
 	ind := GrowthIndicator{
-		Value:   row.RevenueGrowthValue(),
-		Sources: sources,
-		Years:   row.GrowthYears(),
+		Value:    row.RevenueGrowthValue(),
+		FromYear: fromYear,
+		ToYear:   toYear,
+		Source:   source,
 	}
 
 	if ind.Value != nil {
@@ -63,11 +65,13 @@ func revenueGrowthIndicator(row company.Row, sources []string) GrowthIndicator {
 	return ind
 }
 
-func profitGrowthIndicator(row company.Row, sources []string) GrowthIndicator {
+func profitGrowthIndicator(row company.Row, source Source) GrowthIndicator {
+	fromYear, toYear := row.GrowthYears()
 	ind := GrowthIndicator{
-		Value:   row.ProfitGrowthValue(),
-		Sources: sources,
-		Years:   row.GrowthYears(),
+		Value:    row.ProfitGrowthValue(),
+		FromYear: fromYear,
+		ToYear:   toYear,
+		Source:   source,
 	}
 
 	if ind.Value != nil {
@@ -82,10 +86,10 @@ func profitGrowthIndicator(row company.Row, sources []string) GrowthIndicator {
 	return ind
 }
 
-func ecgIndicator(row company.Row, sources []string) ECGIndicator {
+func ecgIndicator(row company.Row, source Source) ECGIndicator {
 	ind := ECGIndicator{
-		Value:   row.ECGValue(),
-		Sources: sources,
+		Value:  row.ECGValue(),
+		Source: source,
 	}
 
 	if row.ECGErr != nil {
@@ -106,10 +110,10 @@ func ecgIndicator(row company.Row, sources []string) ECGIndicator {
 	return ind
 }
 
-func publicCapitalIndicator(row company.Row, sources []string) PublicCapitalIndicator {
+func publicCapitalIndicator(row company.Row, source Source) PublicCapitalIndicator {
 	ind := PublicCapitalIndicator{
-		Value:   row.ParticipantValue(),
-		Sources: sources,
+		Value:  row.ParticipantValue(),
+		Source: source,
 	}
 
 	if row.PublicCapitalErr != nil {

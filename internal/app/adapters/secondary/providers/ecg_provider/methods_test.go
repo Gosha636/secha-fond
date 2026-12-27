@@ -67,7 +67,7 @@ func TestRatingFound(t *testing.T) {
 	if ecg.Score == nil || *ecg.Score != 67 {
 		t.Fatalf("балл = %v, ожидалось 67", ecg.Score)
 	}
-	if ecg.Source.ID != "ecg_registry" || ecg.Source.URL != server.URL+"/companies/7700000000" {
+	if ecg.Source.Type != company.SourceTypeExternal || ecg.Source.Name != "ЭКГ-рейтинг" || ecg.Source.URL != server.URL+"/companies/7700000000" {
 		t.Fatalf("неверный источник ЭКГ: %+v", ecg.Source)
 	}
 }

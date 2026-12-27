@@ -22,10 +22,13 @@ type PublicCapital struct {
 	Source      Source
 }
 
+const SourceTypeExternal = "external"
+
 // Source - источник данных компании.
 type Source struct {
-	ID  string `json:"id"`
-	URL string `json:"url"`
+	Type string `json:"type"`
+	Name string `json:"name"`
+	URL  string `json:"url,omitempty"`
 }
 
 // Company - организация из результатов поиска.

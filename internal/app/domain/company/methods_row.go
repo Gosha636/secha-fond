@@ -14,14 +14,16 @@ func (r Row) Year() *int {
 	return parseYear(r.Company.Report.Period)
 }
 
-// GrowthYears возвращает годы расчёта динамики [предыдущий, текущий].
-func (r Row) GrowthYears() []int {
+// GrowthYears возвращает годы расчёта динамики: предыдущий и текущий.
+func (r Row) GrowthYears() (fromYear, toYear *int) {
 	year := r.Year()
 	if year == nil {
-		return nil
+		return nil, nil
 	}
 
-	return []int{*year - 1, *year}
+	prev := *year - 1
+
+	return &prev, year
 }
 
 // RevenueValue возвращает выручку в млн руб. с fallback на данные поиска.

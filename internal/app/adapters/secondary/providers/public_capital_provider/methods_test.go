@@ -47,7 +47,7 @@ func TestIsParticipantFound(t *testing.T) {
 	if !record.Participant || record.RegistryID != 205 {
 		t.Fatalf("ожидалась запись реестра 205, получено %+v", record)
 	}
-	if record.Source.ID != "public_capital_registry" || record.Source.URL != server.URL+"/registry/205" {
+	if record.Source.Type != "external" || record.Source.Name != "Реестр публичного капитала" || record.Source.URL != server.URL+"/registry/205" {
 		t.Fatalf("неверный источник записи реестра: %+v", record.Source)
 	}
 }
